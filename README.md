@@ -3,7 +3,7 @@
 **A real-time, AI-powered cricket match centre — BuildScale Full Stack Developer (Build).**
 
 **Owner:** Roshanlal Maddheshiya (solo)  
-**Current Phase:** Phase 4 Complete (Over Predictions, Atomic Over Locking, Idempotent Settlement, Live Leaderboard & WS Leaderboard Broadcast).
+**Current Phase:** Phase 6 Complete (Async AI Ball Commentary, Grounded Ask the Match, AI Innings Summary Highlights).
 
 ---
 
@@ -15,7 +15,9 @@
 | **Phase 2 (M2)** | Flyway `V2`/`V3`, pure `ScoringEngine`, transactional `MatchService`, fenced `SimulatorScheduler` (<=3s cadence), `MatchCycle` looping without resetting `seq` | `GET /api/matches`<br>`GET /api/matches/:id/balls?since=`<br>`GET /api/matches/:id/scorecard`<br>`POST /api/matches/:id/simulate` (`ADMIN`) |
 | **Phase 3 (M3 / G1)** | Native `WebSocket` `/ws?matchId=&since=`, subscribe-before-watermark `ReplayCoordinator`, bounded `SessionWriter`, `OutboxRelay` (`SKIP LOCKED`), `RedisEventBus`, `HighWaterReconciler` | `WS /ws?matchId=demo&since=0` |
 | **Phase 4 (M4)** | Flyway `V4`, over predictions (`0-5`, `6-10`, `11+`), `matches -> overs` locking, `10/3/0` settlement + `prediction_points` ledger, competition-ranked cycle leaderboard & WS `leaderboard` events | `POST /api/matches/:id/predictions`<br>`GET /api/matches/:id/leaderboard` |
-| **Pending (Phases 5–7)** | Moderated Chat (M5), Grounded AI Commentary & Ask (M6), React+TS Frontend (M7) | — |
+| **Phase 5 (M5)** | Flyway `V5`, atomic Redis Lua sliding-window (`5/10s` -> `429`), fail-closed Gemini/Groq AI moderation (`422`/`503`), cursor-paginated history & WS `chat` broadcast | `POST /api/matches/:id/chat`<br>`GET /api/matches/:id/chat` |
+| **Phase 6 (M6 / G2)** | Flyway `V6`, async `CommentaryWorker` (`ai_cache`, `CommentaryValidator`, labeled `FALLBACK` + retry), grounded `AskService` (`StatsService` whitelist + refusal), `InningsSummaryWorker` (3 highlights) | `POST /api/matches/:id/ask`<br>`GET /api/matches/:id/commentary` |
+| **Pending (Phase 7)** | React + TypeScript + Tailwind + PWA Frontend (M7) | — |
 
 ---
 

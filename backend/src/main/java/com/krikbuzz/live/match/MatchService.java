@@ -230,6 +230,7 @@ public class MatchService {
         if (outcome.inningsCompleted()) {
             voidRemainingOvers(innings.getId(), now);
             innings.setStatus("COMPLETED");
+            aiJobRepository.save(new AiJob(UUID.randomUUID(), "INNINGS_SUMMARY", innings.getId(), now));
 
             if (innings.getInningsNo() == 1) {
                 int target = innings.getRuns() + 1;

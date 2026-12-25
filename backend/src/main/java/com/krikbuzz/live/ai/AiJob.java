@@ -41,6 +41,9 @@ public class AiJob {
     @Column(name = "last_error_code", length = 64)
     private String lastErrorCode;
 
+    @Column(name = "claim_token")
+    private UUID claimToken;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -115,6 +118,14 @@ public class AiJob {
 
     public void setLastErrorCode(String lastErrorCode) {
         this.lastErrorCode = lastErrorCode;
+    }
+
+    public UUID getClaimToken() {
+        return claimToken;
+    }
+
+    public void setClaimToken(UUID claimToken) {
+        this.claimToken = claimToken;
     }
 
     public Instant getCreatedAt() {

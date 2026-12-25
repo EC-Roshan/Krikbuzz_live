@@ -15,7 +15,8 @@
 | `realtime` | `MatchWebSocketHandler`, `MatchHandshakeInterceptor`, `MatchSessionRegistry`, `ClientSession`, `SessionWriter`, `ReplayCoordinator`, `MatchEventDispatcher`, `OutboxRelay`, `OutboxClaimService`, `RedisEventBus`, `HighWaterReconciler`, `BallHistoryReader`, `RealtimeMetrics` |
 | `prediction` | `Prediction`, `PredictionPoints`, `PredictionBucket`, `PredictionStatus`, `PredictionScoringEngine`, `PredictionService`, `PredictionSettlementService`, `PredictionController` |
 | `leaderboard` | `LeaderboardService` (competition ranking from `prediction_points`), `LeaderboardController`, `LeaderboardDtos` |
-| `ai` | `AiJob` persistence (Phase 2); `CommentaryWorker`, `AskService`, `ModerationService` (Phase 5) |
+| `chat` | `ChatMessage`, `ChatRateLimiter`, `RedisChatRateLimiter` (Lua 5/10s), `ModerationService`, `ChatPersistenceService`, `ChatService`, `ChatController` |
+| `ai` | `AiProvider`, `HttpAiProvider` (Gemini / Groq), `AiProperties`, `AiJobClaimService`, `CommentaryWorker`, `CommentaryValidator`, `CommentaryService`, `StatsService`, `AskService`, `AskController`, `InningsSummaryWorker` |
 | `config` & `exception` | `SecurityConfig`, typed `@ConfigurationProperties`, `ApiExceptionHandler` (`{"error":{"code":...,"message":...}}`) |
 
 ---
@@ -26,6 +27,8 @@
 - `V2__cricket_domain.sql`: `teams`, `players`, `match_cycles`, `innings`, `overs`, `balls` (`UNIQUE(match_id, seq)`), `player_innings_stats` (`UNIQUE(innings_id, player_id)`), `simulator_lease`, plus 2 seeded teams (11 players each).
 - `V3__outbox_and_ai_jobs.sql`: `outbox_events` and `ai_jobs` with due-time indexes.
 - `V4__participation.sql`: `predictions` (`UNIQUE(user_id, over_id)`) and `prediction_points` (`UNIQUE(prediction_id)`).
+- `V5__chat.sql`: `chat_messages` (`APPROVED` only, `1..500` chars, `(match_id, created_at DESC, id DESC)` index).
+- `V6__ai_commentary_and_summaries.sql`: `commentary`, `innings_summary`, `ai_cache`, and `ai_jobs.claim_token`.
 
 ---
 

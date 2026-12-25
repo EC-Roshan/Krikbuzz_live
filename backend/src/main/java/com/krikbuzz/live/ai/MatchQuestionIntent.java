@@ -1,0 +1,19 @@
+package com.krikbuzz.live.ai;
+
+public enum MatchQuestionIntent {
+    TOP_SCORER,
+    TOP_WICKET_TAKER,
+    CURRENT_SCORE,
+    CURRENT_RUN_RATE,
+    REQUIRED_RUN_RATE,
+    TOTAL_WICKETS,
+    BOUNDARIES,
+    EXTRAS,
+    BATTER_RUNS,
+    BOWLER_STATS,
+    TOTAL_OVERS,
+    REMAINING_BALLS,
+    TARGET,
+    MATCH_RESULT,
+    UNSUPPORTED
+}

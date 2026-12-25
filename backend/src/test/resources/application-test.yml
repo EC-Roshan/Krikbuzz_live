@@ -21,3 +21,18 @@ app:
     heartbeat-interval-ms: 25000
     redis-enabled: true
     redis-channel-prefix: krikbuzz:match:
+  ai:
+    provider: gemini
+    api-key: ""
+    model: gemini-2.5-flash
+    timeout-ms: 2000
+    gemini-base-url: https://generativelanguage.googleapis.com/v1beta
+    groq-base-url: https://api.groq.com/openai/v1
+    workers-enabled: false
+    worker-poll-interval-ms: 1000
+    worker-batch-size: 5
+    max-job-attempts: 5
+  chat:
+    max-attempts-per-window: 5
+    window-seconds: 10
+    rate-limiter-mode: redis

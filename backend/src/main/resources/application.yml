@@ -57,3 +57,18 @@ app:
     heartbeat-interval-ms: ${HEARTBEAT_INTERVAL_MS:25000}
     redis-enabled: ${REALTIME_REDIS_ENABLED:true}
     redis-channel-prefix: ${REALTIME_REDIS_CHANNEL_PREFIX:krikbuzz:match:}
+  ai:
+    provider: ${AI_PROVIDER:gemini}
+    api-key: ${AI_API_KEY:${GEMINI_API_KEY:${GROQ_API_KEY:}}}
+    model: ${AI_MODEL:gemini-2.5-flash}
+    timeout-ms: ${AI_TIMEOUT:5000}
+    gemini-base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+    groq-base-url: ${GROQ_BASE_URL:https://api.groq.com/openai/v1}
+    workers-enabled: ${AI_WORKERS_ENABLED:true}
+    worker-poll-interval-ms: ${AI_WORKER_POLL_INTERVAL_MS:1000}
+    worker-batch-size: ${AI_WORKER_BATCH_SIZE:5}
+    max-job-attempts: ${AI_MAX_JOB_ATTEMPTS:5}
+  chat:
+    max-attempts-per-window: ${CHAT_MAX_ATTEMPTS:5}
+    window-seconds: ${CHAT_WINDOW_SECONDS:10}
+    rate-limiter-mode: ${CHAT_RATE_LIMITER_MODE:redis}
