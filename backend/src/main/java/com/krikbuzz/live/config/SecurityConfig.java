@@ -53,6 +53,10 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/matches/*/simulate").hasRole("ADMIN")
+                        .requestMatchers(req -> "GET".equals(req.getMethod())
+                                && !req.getRequestURI().startsWith("/api")
+                                && !req.getRequestURI().startsWith("/ws")
+                                && !req.getRequestURI().startsWith("/actuator")).permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
@@ -69,7 +73,10 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         String origin = corsProperties.allowedOrigin();
         if (origin != null && !origin.isBlank()) {
-            config.setAllowedOrigins(List.of(origin.split(",")));
+            config.setAllowedOrigins(java.util.Arrays.stream(origin.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .toList());
         }
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
