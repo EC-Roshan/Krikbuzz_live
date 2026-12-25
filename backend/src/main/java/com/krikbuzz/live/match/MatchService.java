@@ -5,6 +5,7 @@ import com.krikbuzz.live.ai.AiJobRepository;
 import com.krikbuzz.live.config.SimulatorProperties;
 import com.krikbuzz.live.exception.NotFoundException;
 import com.krikbuzz.live.exception.ValidationException;
+import com.krikbuzz.live.prediction.PredictionSettlementService;
 import com.krikbuzz.live.match.MatchDtos.BallDto;
 import com.krikbuzz.live.match.MatchDtos.BallsResponse;
 import com.krikbuzz.live.match.MatchDtos.BatterStatDto;
@@ -54,6 +55,7 @@ public class MatchService {
     private final PlayerInningsStatsRepository statsRepository;
     private final OutboxEventRepository outboxEventRepository;
     private final AiJobRepository aiJobRepository;
+    private final PredictionSettlementService predictionSettlementService;
     private final ScoringEngine scoringEngine;
     private final ScenarioGenerator scenarioGenerator;
     private final SimulatorProperties simulatorProperties;
@@ -71,6 +73,7 @@ public class MatchService {
             PlayerInningsStatsRepository statsRepository,
             OutboxEventRepository outboxEventRepository,
             AiJobRepository aiJobRepository,
+            PredictionSettlementService predictionSettlementService,
             ScoringEngine scoringEngine,
             ScenarioGenerator scenarioGenerator,
             SimulatorProperties simulatorProperties,
@@ -87,6 +90,7 @@ public class MatchService {
         this.statsRepository = statsRepository;
         this.outboxEventRepository = outboxEventRepository;
         this.aiJobRepository = aiJobRepository;
+        this.predictionSettlementService = predictionSettlementService;
         this.scoringEngine = scoringEngine;
         this.scenarioGenerator = scenarioGenerator;
         this.simulatorProperties = simulatorProperties;
@@ -210,6 +214,7 @@ public class MatchService {
         if (outcome.overCompleted()) {
             currentOver.setStatus("RESOLVED");
             currentOver.setSettledAt(now);
+            predictionSettlementService.settleCompletedOver(match.getId(), cycle.getId(), currentOver, now);
         }
 
         innings.setRuns(afterState.runs());
@@ -545,16 +550,20 @@ public class MatchService {
     }
 
     private void voidRemainingOvers(UUID inningsId, Instant now) {
+        List<Over> voided = new ArrayList<>();
         for (Over openOver : overRepository.findByInningsIdAndStatus(inningsId, "OPEN")) {
             openOver.setStatus("VOID");
             openOver.setSettledAt(now);
             overRepository.save(openOver);
+            voided.add(openOver);
         }
         for (Over lockedOver : overRepository.findByInningsIdAndStatus(inningsId, "LOCKED")) {
             lockedOver.setStatus("VOID");
             lockedOver.setSettledAt(now);
             overRepository.save(lockedOver);
+            voided.add(lockedOver);
         }
+        predictionSettlementService.voidOversPredictions(voided, now);
     }
 
     private void completeCycleAndStartNext(Match match, MatchCycle cycle, Innings innings2, Instant now) {

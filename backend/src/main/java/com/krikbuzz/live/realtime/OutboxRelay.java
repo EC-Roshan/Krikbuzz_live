@@ -52,6 +52,8 @@ public class OutboxRelay {
                 if ("BALL".equals(event.getEventType())) {
                     BallDto ball = objectMapper.convertValue(event.getPayload(), BallDto.class);
                     dispatcher.dispatchBall(ball);
+                } else {
+                    dispatcher.dispatchNonBallEvent(event.getMatchId(), payloadJson);
                 }
                 eventBus.publish(event.getMatchId(), event.getEventType(), payloadJson);
                 claimService.markPublished(event.getId());

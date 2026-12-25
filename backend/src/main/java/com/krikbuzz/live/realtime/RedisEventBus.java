@@ -70,6 +70,8 @@ public class RedisEventBus implements EventBus, MessageListener {
             if ("BALL".equals(envelope.eventType())) {
                 BallDto ball = objectMapper.readValue(envelope.payloadJson(), BallDto.class);
                 dispatcher.dispatchBall(ball);
+            } else {
+                dispatcher.dispatchNonBallEvent(envelope.matchId(), envelope.payloadJson());
             }
         } catch (Exception ex) {
             log.warn("Failed to process Redis Pub/Sub message", ex);

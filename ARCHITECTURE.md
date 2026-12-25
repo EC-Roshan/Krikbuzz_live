@@ -13,6 +13,8 @@
 | `scoring` | Pure, side-effect-free `ScoringEngine`, `ScoreState`, `DeliveryCommand`, `DeliveryOutcome`, `DeliveryType`, `ExtraType`, `DismissalType` |
 | `simulator` | `SimulatorScheduler` (DB-leased `simulator_lease` + `next_due_at` guard) and `ScenarioGenerator` (seeded `Random` support) |
 | `realtime` | `MatchWebSocketHandler`, `MatchHandshakeInterceptor`, `MatchSessionRegistry`, `ClientSession`, `SessionWriter`, `ReplayCoordinator`, `MatchEventDispatcher`, `OutboxRelay`, `OutboxClaimService`, `RedisEventBus`, `HighWaterReconciler`, `BallHistoryReader`, `RealtimeMetrics` |
+| `prediction` | `Prediction`, `PredictionPoints`, `PredictionBucket`, `PredictionStatus`, `PredictionScoringEngine`, `PredictionService`, `PredictionSettlementService`, `PredictionController` |
+| `leaderboard` | `LeaderboardService` (competition ranking from `prediction_points`), `LeaderboardController`, `LeaderboardDtos` |
 | `ai` | `AiJob` persistence (Phase 2); `CommentaryWorker`, `AskService`, `ModerationService` (Phase 5) |
 | `config` & `exception` | `SecurityConfig`, typed `@ConfigurationProperties`, `ApiExceptionHandler` (`{"error":{"code":...,"message":...}}`) |
 
@@ -23,6 +25,7 @@
 - `V1__foundation.sql`: `users` (unique normalized email, `FAN`/`ADMIN` check), `matches` (`demo` row seeded, `last_seq >= 0`).
 - `V2__cricket_domain.sql`: `teams`, `players`, `match_cycles`, `innings`, `overs`, `balls` (`UNIQUE(match_id, seq)`), `player_innings_stats` (`UNIQUE(innings_id, player_id)`), `simulator_lease`, plus 2 seeded teams (11 players each).
 - `V3__outbox_and_ai_jobs.sql`: `outbox_events` and `ai_jobs` with due-time indexes.
+- `V4__participation.sql`: `predictions` (`UNIQUE(user_id, over_id)`) and `prediction_points` (`UNIQUE(prediction_id)`).
 
 ---
 

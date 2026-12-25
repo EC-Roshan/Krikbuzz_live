@@ -157,7 +157,7 @@ class RealtimeUnitTest {
     }
 
     @Test
-    void slowClientExceedingQueueCapacityIsClosedAndUnregistered() {
+    void slowClientExceedingQueueCapacityIsClosedAndUnregistered() throws Exception {
         RecordingTransport transport = new RecordingTransport("slow", 0);
         ClientSession slow = new ClientSession(transport, "demo", 0L, 1);
         registry.register(slow);
@@ -170,6 +170,24 @@ class RealtimeUnitTest {
         assertThat(metrics.getQueueOverflows()).isEqualTo(1);
         assertThat(transport.closedWith).isEqualTo(SessionWriter.SLOW_CONSUMER_CLOSE);
         assertThat(registry.findById("slow")).isNull();
+        // Slow-replaying buffer overflow closes session cleanly
+        RecordingTransport overflowTransport = new RecordingTransport("overflow", 0);
+        ClientSession overflowSession = new ClientSession(overflowTransport, "demo", 0L, 1);
+        registry.register(overflowSession);
+        for (long i = 1; i <= 64; i++) {
+            assertThat(overflowSession.bufferDuringReplay(ball(i, 1, UUID.randomUUID()))).isTrue();
+        }
+        assertThat(overflowSession.bufferDuringReplay(ball(65, 1, UUID.randomUUID()))).isFalse();
+
+        // Non-ball event delivered to LIVE session does not alter lastSentSeq
+        RecordingTransport liveTransport = new RecordingTransport("live-nb", 1);
+        ClientSession liveSession = new ClientSession(liveTransport, "demo", 10L, 32);
+        liveSession.transitionToLive();
+        registry.register(liveSession);
+        dispatcher.dispatchNonBallEvent("demo", "{\"type\":\"leaderboard\",\"entries\":[]}");
+        assertThat(liveTransport.latch.await(2, TimeUnit.SECONDS)).isTrue();
+        assertThat(liveSession.getLastSentSeq()).isEqualTo(10L);
+        registry.unregister(liveSession);
     }
 
     @Test

@@ -3,7 +3,7 @@
 **A real-time, AI-powered cricket match centre — BuildScale Full Stack Developer (Build).**
 
 **Owner:** Roshanlal Maddheshiya (solo)  
-**Current Phase:** Phase 3 Complete (Native WebSocket `/ws`, Ordered Replay, `OutboxRelay`, Redis Pub/Sub & High-Water Reconciliation).
+**Current Phase:** Phase 4 Complete (Over Predictions, Atomic Over Locking, Idempotent Settlement, Live Leaderboard & WS Leaderboard Broadcast).
 
 ---
 
@@ -14,7 +14,8 @@
 | **Phase 1 (M1)** | Spring Boot `4.2.1` (Java 21), Flyway `V1`, BCrypt, stateless HS256 JWT, `FAN`/`ADMIN` RBAC, `ADMIN` env bootstrap | `GET /api/health`<br>`POST /api/auth/signup`<br>`POST /api/auth/login` |
 | **Phase 2 (M2)** | Flyway `V2`/`V3`, pure `ScoringEngine`, transactional `MatchService`, fenced `SimulatorScheduler` (<=3s cadence), `MatchCycle` looping without resetting `seq` | `GET /api/matches`<br>`GET /api/matches/:id/balls?since=`<br>`GET /api/matches/:id/scorecard`<br>`POST /api/matches/:id/simulate` (`ADMIN`) |
 | **Phase 3 (M3 / G1)** | Native `WebSocket` `/ws?matchId=&since=`, subscribe-before-watermark `ReplayCoordinator`, bounded `SessionWriter`, `OutboxRelay` (`SKIP LOCKED`), `RedisEventBus`, `HighWaterReconciler` | `WS /ws?matchId=demo&since=0` |
-| **Pending (Phases 4–7)** | Over Predictions & Leaderboard (M4), Moderated Chat (M5), Grounded AI Commentary & Ask (M6), React+TS Frontend (M7) | — |
+| **Phase 4 (M4)** | Flyway `V4`, over predictions (`0-5`, `6-10`, `11+`), `matches -> overs` locking, `10/3/0` settlement + `prediction_points` ledger, competition-ranked cycle leaderboard & WS `leaderboard` events | `POST /api/matches/:id/predictions`<br>`GET /api/matches/:id/leaderboard` |
+| **Pending (Phases 5–7)** | Moderated Chat (M5), Grounded AI Commentary & Ask (M6), React+TS Frontend (M7) | — |
 
 ---
 

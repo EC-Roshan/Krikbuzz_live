@@ -62,6 +62,7 @@ public class ClientSession {
     private final SessionTransport transport;
     private final String matchId;
     private final ArrayBlockingQueue<String> outboundQueue;
+    private final int maxReplayBufferSize;
     private final TreeMap<Long, BallDto> replayBuffer = new TreeMap<>();
     private final Object stateLock = new Object();
     private final AtomicBoolean drainScheduled = new AtomicBoolean(false);
@@ -73,7 +74,9 @@ public class ClientSession {
         this.transport = transport;
         this.matchId = matchId;
         this.lastSentSeq = since;
-        this.outboundQueue = new ArrayBlockingQueue<>(Math.max(1, queueCapacity));
+        int cap = Math.max(1, queueCapacity);
+        this.outboundQueue = new ArrayBlockingQueue<>(cap);
+        this.maxReplayBufferSize = Math.max(64, cap * 4);
     }
 
     public String getId() {
@@ -126,11 +129,16 @@ public class ClientSession {
         }
     }
 
-    public void bufferDuringReplay(BallDto ball) {
+    public boolean bufferDuringReplay(BallDto ball) {
         synchronized (stateLock) {
-            if (state == SessionState.REPLAY) {
-                replayBuffer.putIfAbsent(ball.seq(), ball);
+            if (state != SessionState.REPLAY) {
+                return true;
             }
+            if (!replayBuffer.containsKey(ball.seq()) && replayBuffer.size() >= maxReplayBufferSize) {
+                return false;
+            }
+            replayBuffer.putIfAbsent(ball.seq(), ball);
+            return true;
         }
     }
 

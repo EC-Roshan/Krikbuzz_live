@@ -56,16 +56,34 @@ public class MatchEventDispatcher {
         }
     }
 
+    public void dispatchNonBallEvent(String matchId, String payloadJson) {
+        var sessions = registry.sessionsFor(matchId);
+        if (sessions.isEmpty()) {
+            return;
+        }
+        for (ClientSession session : sessions) {
+            synchronized (session.getStateLock()) {
+                if (session.getState() == ClientSession.SessionState.LIVE) {
+                    sessionWriter.enqueueAndSchedule(session, payloadJson);
+                }
+            }
+        }
+    }
+
     private void deliverToSession(ClientSession session, BallDto ball, String payloadJson) {
         long gapFrom = -1;
+        boolean bufferOverflow = false;
         synchronized (session.getStateLock()) {
             switch (session.getState()) {
                 case CLOSED -> {
                     return;
                 }
                 case REPLAY -> {
-                    session.bufferDuringReplay(ball);
-                    return;
+                    if (!session.bufferDuringReplay(ball)) {
+                        bufferOverflow = true;
+                    } else {
+                        return;
+                    }
                 }
                 case LIVE -> {
                     long lastSent = session.getLastSentSeq();
@@ -83,6 +101,17 @@ public class MatchEventDispatcher {
                     gapFrom = lastSent;
                 }
             }
+        }
+        if (bufferOverflow) {
+            metrics.recordQueueOverflow();
+            registry.unregister(session);
+            try {
+                if (session.getTransport().isOpen()) {
+                    session.getTransport().close(SessionWriter.SLOW_CONSUMER_CLOSE);
+                }
+            } catch (Exception ignored) {
+            }
+            return;
         }
 
         // Out-of-order / gap detected: fetch missing committed balls from PostgreSQL outside lock
