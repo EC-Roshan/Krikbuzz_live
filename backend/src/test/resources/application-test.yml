@@ -1,0 +1,11 @@
+app:
+  jwt:
+    secret: test-only-secret-key-with-at-least-32-bytes-123456
+    expiration-seconds: 3600
+    issuer: krikbuzz-live
+  admin:
+    email: admin@test.local
+    password: TestAdminPassword123!
+    name: Test Admin
+  cors:
+    allowed-origin: http://localhost:5173
