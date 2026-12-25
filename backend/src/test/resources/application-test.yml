@@ -9,3 +9,6 @@ app:
     name: Test Admin
   cors:
     allowed-origin: http://localhost:5173
+  simulator:
+    enabled: false
+    interval-ms: 3000

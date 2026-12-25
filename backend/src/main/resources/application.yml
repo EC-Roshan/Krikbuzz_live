@@ -45,3 +45,6 @@ app:
     name: ${ADMIN_NAME:Match Admin}
   cors:
     allowed-origin: ${ALLOWED_ORIGIN:http://localhost:5173}
+  simulator:
+    enabled: ${SIMULATOR_ENABLED:true}
+    interval-ms: ${SIMULATOR_INTERVAL_MS:3000}
