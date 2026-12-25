@@ -20,7 +20,7 @@ app:
     session-queue-capacity: 256
     heartbeat-interval-ms: 25000
     redis-enabled: true
-    redis-channel-prefix: krikbuzz:match:
+    redis-channel-prefix: "krikbuzz:match:"
   ai:
     provider: gemini
     api-key: ""

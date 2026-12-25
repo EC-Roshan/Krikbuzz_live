@@ -60,7 +60,7 @@ app:
     session-queue-capacity: ${SESSION_QUEUE_CAPACITY:256}
     heartbeat-interval-ms: ${HEARTBEAT_INTERVAL_MS:25000}
     redis-enabled: ${REALTIME_REDIS_ENABLED:true}
-    redis-channel-prefix: ${REALTIME_REDIS_CHANNEL_PREFIX:krikbuzz:match:}
+    redis-channel-prefix: "${REALTIME_REDIS_CHANNEL_PREFIX:krikbuzz:match:}"
   ai:
     provider: ${AI_PROVIDER:gemini}
     api-key: ${AI_API_KEY:${GEMINI_API_KEY:${GROQ_API_KEY:}}}

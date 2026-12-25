@@ -57,13 +57,10 @@ Prerequisites: **Java 21**, **Docker & Docker Compose** (for PostgreSQL 16 + Red
    npm install
    npm run dev
    ```
-7. **Verify frontend quality gates:**
-   ```bash
-   cd frontend
-   npm run lint
-   npm test
-   npm run build
-   ```
+8. **Verification Status:**
+   - Backend `.\mvnw.cmd clean verify`: **57/58 passed** (1 skipped: `LiveAiProviderSmokeTest` pending `AI_API_KEY`).
+   - Frontend `npm run lint`, `npm test` (2/2), `npm run build`, and Playwright E2E (1/1 across `1440/768/390/320px`): **PASSED**.
+   - Full QA evidence and screenshots are in [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
 ---
 

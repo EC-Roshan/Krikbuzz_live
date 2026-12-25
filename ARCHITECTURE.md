@@ -50,3 +50,12 @@ flowchart LR
 - **No External I/O Under Lock:** No LLM, Redis Pub/Sub, or WebSocket send occurs inside the database transaction.
 - **Monotonic Sequence Across Cycles:** When Innings 2 finishes (target reached, 10 wickets, or 120 legal balls), `MatchCycle` is marked `COMPLETED` with winner/tie and a new `MatchCycle` starts automatically without resetting `matches.last_seq`.
 - **Intentional Cricket Simplifications:** Extras are `WIDE` (+1) and `NO_BALL` (+1 + optional bat runs, sets `freeHit` until next legal ball); dismissals are `BOWLED` and `CAUGHT` (0 runs, never generated on a free hit); byes/leg-byes are omitted.
+
+---
+
+## Verification Status (Phase 8 QA)
+
+- **Full Backend (`.\mvnw.cmd clean verify`):** `58` tests run — `57` passed, `0` failures, `0` errors, `1` skipped (`LiveAiProviderSmokeTest`, blocked on missing `AI_API_KEY` in `.env`).
+- **Frontend & E2E:** ESLint (`0` errors), Vitest (`2/2` passed), `vite build` passed, and live Playwright E2E (`1/1` passed, `0` console errors, `0` horizontal overflow at `1440px`, `768px`, `390px`, `320px`).
+- **50-Client `k6` WebSocket Benchmark:** `50/50` connected (`100%`), `22,219` messages received, `0` missing sequences, `0` duplicates, `3,250/3,250` live deliveries `<= 1000ms` (`med=186ms`).
+- **Detailed Evidence:** See [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).

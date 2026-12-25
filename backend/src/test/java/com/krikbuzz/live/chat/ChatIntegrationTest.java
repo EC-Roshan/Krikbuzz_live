@@ -1,6 +1,7 @@
 package com.krikbuzz.live.chat;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -91,9 +92,8 @@ class ChatIntegrationTest {
                 .andExpect(status().isServiceUnavailable());
 
         // 4 & 5. Two more attempts allowed -> 201
-        when(aiProvider.moderate(any())).thenReturn(
-                new ModerationResult(Decision.APPROVE, Category.NONE, "ok", "mock-test")
-        );
+        doReturn(new ModerationResult(Decision.APPROVE, Category.NONE, "ok", "mock-test"))
+                .when(aiProvider).moderate(any());
         for (int i = 0; i < 2; i++) {
             mockMvc.perform(post("/api/matches/demo/chat")
                             .header("Authorization", "Bearer " + token)
