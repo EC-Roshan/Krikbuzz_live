@@ -53,9 +53,11 @@ flowchart LR
 
 ---
 
-## Verification Status (Phase 8 QA)
+## Verification Status (Phase 9 Production Readiness)
 
-- **Full Backend (`.\mvnw.cmd clean verify`):** `58` tests run — `57` passed, `0` failures, `0` errors, `1` skipped (`LiveAiProviderSmokeTest`, blocked on missing `AI_API_KEY` in `.env`).
-- **Frontend & E2E:** ESLint (`0` errors), Vitest (`2/2` passed), `vite build` passed, and live Playwright E2E (`1/1` passed, `0` console errors, `0` horizontal overflow at `1440px`, `768px`, `390px`, `320px`).
-- **50-Client `k6` WebSocket Benchmark:** `50/50` connected (`100%`), `22,219` messages received, `0` missing sequences, `0` duplicates, `3,250/3,250` live deliveries `<= 1000ms` (`med=186ms`).
+- **Backend (`.\mvnw.cmd clean verify`):** `58` tests run — `57` passed, `0` failures, `0` errors; `LiveAiProviderSmokeTest` **1/1 passed** (`3.111s`) when run with live Groq (`openai/gpt-oss-20b`).
+- **Frontend & E2E:** ESLint (`0` errors), Vitest (`3/3` files, `4/4` tests), `vite build` passed; Playwright `match-centre.spec.ts` (`1/1`, `0` console errors, `0` horizontal overflow at `1440/768/390/320px`) and `offline-pwa.spec.ts` (`1/1` via Nginx same-origin proxy).
+- **50-Client `k6` WebSocket Benchmark (3m00s, 1 iter/VU):** `50/50` connected, `20,900` messages (`7,450` replay + `2,650` live ball deliveries), `0` missing, `0` duplicates, live lag `min=42ms`, `p50=94ms`, `p95=376ms`, `p99=430ms`, `max=433ms` (`100% <= 1000ms`).
+- **Two-Instance Redis Pub/Sub (`G1`):** Verified on `8081` & `8082` (identical `seq` `210..213`, `0` gaps/duplicates, cross-instance chat delivery, reconnect catch-up, Redis pause/unpause recovery).
+- **Production Deployment:** Multi-stage `backend/Dockerfile` & `frontend/Dockerfile`, same-origin `frontend/nginx.conf`, isolated `docker-compose.prod.yml`, `deploy/Caddyfile`, and `.github/workflows/ci.yml`.
 - **Detailed Evidence:** See [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).

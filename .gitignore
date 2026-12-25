@@ -1,7 +1,11 @@
 # Environment files
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Secrets / Keys
+*.pem
+*.key
 
 # Java / Maven
 target/
@@ -17,7 +21,10 @@ target/
 .DS_Store
 Thumbs.db
 
-# Frontend (for upcoming phases)
+# Frontend & Test Artifacts
 node_modules/
 dist/
 coverage/
+*.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/

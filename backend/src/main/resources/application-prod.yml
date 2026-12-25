@@ -1,0 +1,68 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:40}
+      min-spare: 4
+    accept-count: 100
+    connection-timeout: 10s
+
+spring:
+  datasource:
+    url: ${DATABASE_URL:${SPRING_DATASOURCE_URL}}
+    username: ${DATABASE_USERNAME:${SPRING_DATASOURCE_USERNAME}}
+    password: ${DATABASE_PASSWORD:${SPRING_DATASOURCE_PASSWORD}}
+    hikari:
+      pool-name: krikbuzz-prod-pool
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:8}
+      minimum-idle: ${HIKARI_MIN_IDLE:2}
+      connection-timeout: 10000
+      idle-timeout: 300000
+      max-lifetime: 600000
+      keepalive-time: 120000
+      leak-detection-threshold: 30000
+      data-source-properties:
+        sslmode: ${PGSSLMODE:verify-full}
+        sslrootcert: ${PGSSLROOTCERT:/app/certs/aiven-pg-ca.pem}
+        connectTimeout: 10
+        socketTimeout: 30
+  data:
+    redis:
+      url: ${SPRING_DATA_REDIS_URL:}
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL_ENABLED:true}
+      timeout: 5s
+      connect-timeout: 5s
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 4
+          min-idle: 1
+          max-wait: 2s
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    com.krikbuzz.live: INFO
+    org.hibernate.SQL: WARN
+    org.springframework.security: WARN
+
+app:
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGINS:${ALLOWED_ORIGIN}}
+  ai:
+    api-key: ${GROQ_API_KEY:${AI_API_KEY:}}
+    worker-poll-interval-ms: ${AI_WORKER_POLL_INTERVAL_MS:2000}
+    worker-batch-size: ${AI_WORKER_BATCH_SIZE:3}
+  simulator:
+    enabled: ${SIMULATOR_ENABLED:true}
+    interval-ms: ${SIMULATOR_INTERVAL_MS:2500}

@@ -3,7 +3,7 @@
 **A real-time, AI-powered cricket match centre — BuildScale Full Stack Developer (Build).**
 
 **Owner:** Roshanlal Maddheshiya (solo)  
-**Current Phase:** Phase 7 Complete (Full-Stack Krikbuzz Live: Java 21 Spring Boot Backend + React/TypeScript/Tailwind/PWA Frontend).
+**Current Phase:** Phase 9 Complete (Full-Stack Krikbuzz Live + Live AI, 50-Client `k6`, Two-Instance Redis G1, Offline PWA, Voice Ask, Production Docker/Nginx/CI).
 
 ---
 
@@ -57,9 +57,16 @@ Prerequisites: **Java 21**, **Docker & Docker Compose** (for PostgreSQL 16 + Red
    npm install
    npm run dev
    ```
+7. **Production Deployment (Same-Origin Nginx + PostgreSQL + Redis):**
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d --build
+   ```
+   For HTTPS/WSS with Caddy, configure `DOMAIN` in `deploy/Caddyfile`.
 8. **Verification Status:**
-   - Backend `.\mvnw.cmd clean verify`: **57/58 passed** (1 skipped: `LiveAiProviderSmokeTest` pending `AI_API_KEY`).
-   - Frontend `npm run lint`, `npm test` (2/2), `npm run build`, and Playwright E2E (1/1 across `1440/768/390/320px`): **PASSED**.
+   - Backend `.\mvnw.cmd clean verify`: **57/58 passed** (1 skipped when `AI_API_KEY` unset); `LiveAiProviderSmokeTest` **1/1 passed** (`3.111s`) with live Groq (`openai/gpt-oss-20b`).
+   - Frontend: ESLint (`0` errors), Vitest (`3/3` files, `4/4` tests including Voice Ask), `vite build` passed, Playwright E2E (`match-centre.spec.ts` `1/1` across `1440/768/390/320px`, `offline-pwa.spec.ts` `1/1` via Nginx same-origin proxy).
+   - `k6` 50-client 3-minute WebSocket benchmark: `50/50` connected, `0` missing, `0` duplicates, live lag `p50=94ms`, `p95=376ms`, `p99=430ms`, `max=433ms`.
+   - Two-instance Redis Pub/Sub (`G1`, ports `8081` & `8082`): verified identical `seq`, cross-instance chat broadcast, reconnect recovery, and Redis pause/unpause recovery.
    - Full QA evidence and screenshots are in [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
 ---

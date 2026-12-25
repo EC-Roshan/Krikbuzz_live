@@ -1,7 +1,29 @@
 import { api, ApiClientError } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
-import { Bot, Send } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { Bot, Mic, MicOff, Send } from 'lucide-react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+
+interface SpeechRecognitionInstance {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
+
+function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  };
+  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
+}
 
 const SUGGESTED = [
   'Who is the top scorer?',
@@ -19,7 +41,16 @@ export function AskMatchPanel({ onRequireAuth }: Props) {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const voiceSupported = getSpeechRecognitionCtor() !== null;
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.stop();
+    };
+  }, []);
 
   async function submitQuestion(qText: string) {
     if (!user) {
@@ -42,6 +73,54 @@ export function AskMatchPanel({ onRequireAuth }: Props) {
       }
     } finally {
       setLoading(false);
+    }
+  }
+
+  function handleVoiceToggle() {
+    if (!user) {
+      onRequireAuth();
+      return;
+    }
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) {
+      setError('Voice input is not supported in this browser. Use typed input instead.');
+      return;
+    }
+    setError(null);
+    try {
+      const recognition = new Ctor();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim() ?? '';
+        if (transcript) {
+          setQuestion(transcript);
+          void submitQuestion(transcript);
+        }
+      };
+      recognition.onerror = (event) => {
+        setListening(false);
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          setError('Microphone permission denied. Allow mic access or type your question.');
+        } else {
+          setError('Voice capture failed. Please type your question.');
+        }
+      };
+      recognition.onend = () => {
+        setListening(false);
+      };
+      recognitionRef.current = recognition;
+      setListening(true);
+      recognition.start();
+    } catch {
+      setListening(false);
+      setError('Unable to start microphone capture.');
     }
   }
 
@@ -93,6 +172,32 @@ export function AskMatchPanel({ onRequireAuth }: Props) {
           className="focus-ring min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-navy-800 dark:text-slate-100"
         />
         <button
+          type="button"
+          onClick={handleVoiceToggle}
+          disabled={!voiceSupported || loading}
+          aria-label={
+            !voiceSupported
+              ? 'Voice input unsupported'
+              : listening
+                ? 'Stop voice input'
+                : 'Ask by voice'
+          }
+          title={
+            !voiceSupported
+              ? 'Voice input is not supported in this browser'
+              : listening
+                ? 'Stop listening'
+                : 'Ask by voice'
+          }
+          className={`focus-ring inline-flex items-center justify-center rounded-xl border px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45 ${
+            listening
+              ? 'border-rose-500 bg-rose-500/15 text-rose-500'
+              : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-navy-800 dark:text-slate-200 dark:hover:bg-navy-700'
+          }`}
+        >
+          {listening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
+        </button>
+        <button
           type="submit"
           disabled={loading}
           aria-label="Ask question"
@@ -101,6 +206,17 @@ export function AskMatchPanel({ onRequireAuth }: Props) {
           <Send className="h-4 w-4" aria-hidden="true" />
         </button>
       </form>
+
+      {!voiceSupported && (
+        <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+          Voice input unavailable in this browser — typed questions are supported.
+        </p>
+      )}
+      {listening && (
+        <p role="status" className="mt-2 text-xs font-medium text-emerald-500">
+          Listening for your cricket question...
+        </p>
+      )}
 
       {loading && <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">Checking verified match data...</p>}
       {error && (

@@ -49,7 +49,7 @@ public class SimulatorScheduler {
         }
     }
 
-    @Scheduled(fixedDelayString = "${app.simulator.interval-ms:3000}", initialDelay = 1000)
+    @Scheduled(fixedDelayString = "${app.simulator.interval-ms:2500}", initialDelay = 1000)
     public void tick() {
         if (!properties.enabled()) {
             return;

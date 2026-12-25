@@ -1,0 +1,6 @@
+{$DOMAIN} {
+    encode gzip
+
+    # Reverse-proxy same-origin traffic (SPA, /api, /ws) to the nginx web container
+    reverse_proxy web:80
+}

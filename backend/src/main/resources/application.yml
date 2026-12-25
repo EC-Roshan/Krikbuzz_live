@@ -51,7 +51,7 @@ app:
     allowed-origin: ${ALLOWED_ORIGIN:http://localhost:5173}
   simulator:
     enabled: ${SIMULATOR_ENABLED:true}
-    interval-ms: ${SIMULATOR_INTERVAL_MS:3000}
+    interval-ms: ${SIMULATOR_INTERVAL_MS:2500}
   realtime:
     outbox-enabled: ${OUTBOX_ENABLED:true}
     outbox-poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:150}
