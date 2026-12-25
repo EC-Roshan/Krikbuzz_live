@@ -1,0 +1,31 @@
+package com.krikbuzz.live.config;
+
+import com.krikbuzz.live.realtime.MatchHandshakeInterceptor;
+import com.krikbuzz.live.realtime.MatchWebSocketHandler;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.socket.config.annotation.EnableWebSocket;
+import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
+import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
+
+@Configuration
+@EnableWebSocket
+public class WebSocketConfig implements WebSocketConfigurer {
+
+    private final MatchWebSocketHandler matchWebSocketHandler;
+    private final MatchHandshakeInterceptor handshakeInterceptor;
+
+    public WebSocketConfig(
+            MatchWebSocketHandler matchWebSocketHandler,
+            MatchHandshakeInterceptor handshakeInterceptor
+    ) {
+        this.matchWebSocketHandler = matchWebSocketHandler;
+        this.handshakeInterceptor = handshakeInterceptor;
+    }
+
+    @Override
+    public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
+        registry.addHandler(matchWebSocketHandler, "/ws")
+                .addInterceptors(handshakeInterceptor)
+                .setAllowedOriginPatterns("*");
+    }
+}

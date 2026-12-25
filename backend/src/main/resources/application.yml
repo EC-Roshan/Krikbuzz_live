@@ -48,3 +48,12 @@ app:
   simulator:
     enabled: ${SIMULATOR_ENABLED:true}
     interval-ms: ${SIMULATOR_INTERVAL_MS:3000}
+  realtime:
+    outbox-enabled: ${OUTBOX_ENABLED:true}
+    outbox-poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:150}
+    reconcile-interval-ms: ${RECONCILE_INTERVAL_MS:2000}
+    replay-batch-size: ${REPLAY_BATCH_SIZE:200}
+    session-queue-capacity: ${SESSION_QUEUE_CAPACITY:256}
+    heartbeat-interval-ms: ${HEARTBEAT_INTERVAL_MS:25000}
+    redis-enabled: ${REALTIME_REDIS_ENABLED:true}
+    redis-channel-prefix: ${REALTIME_REDIS_CHANNEL_PREFIX:krikbuzz:match:}

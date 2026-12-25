@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Krikbuzz Live — WS Dev Test Client</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; }
+    .row { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+    input, button { padding: 0.5rem 0.75rem; font-size: 0.95rem; }
+    pre { background: #111827; color: #e5e7eb; padding: 1rem; border-radius: 6px; max-height: 420px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h2>Krikbuzz Live — Developer WebSocket Test Client</h2>
+  <div class="row">
+    <label>WS Base: <input id="wsBase" value="ws://localhost:8080/ws" size="26" /></label>
+    <label>Match: <input id="matchId" value="demo" size="8" /></label>
+    <label>Since: <input id="since" value="0" size="6" /></label>
+    <button onclick="connectWs()">Connect</button>
+    <button onclick="disconnectWs()">Disconnect</button>
+    <button onclick="reconnectLast()">Reconnect (from last seq)</button>
+  </div>
+  <div class="row">
+    <strong>Status:</strong> <span id="status">DISCONNECTED</span>
+    <span>|</span>
+    <strong>Last Applied Seq:</strong> <span id="lastSeq">0</span>
+  </div>
+  <pre id="log"></pre>
+
+  <script>
+    let socket = null;
+    let lastAppliedSeq = 0;
+
+    function log(line) {
+      const el = document.getElementById('log');
+      el.textContent = line + '\n' + el.textContent;
+    }
+
+    function connectWs(overrideSince) {
+      disconnectWs();
+      const base = document.getElementById('wsBase').value.trim();
+      const matchId = document.getElementById('matchId').value.trim();
+      const since = overrideSince !== undefined ? overrideSince : Number(document.getElementById('since').value || 0);
+      lastAppliedSeq = since;
+      document.getElementById('lastSeq').textContent = lastAppliedSeq;
+
+      const url = `${base}?matchId=${encodeURIComponent(matchId)}&since=${since}`;
+      document.getElementById('status').textContent = 'CONNECTING';
+      socket = new WebSocket(url);
+
+      socket.onopen = () => {
+        document.getElementById('status').textContent = 'CONNECTED';
+        log(`[OPEN] ${url}`);
+      };
+      socket.onmessage = (ev) => {
+        const data = JSON.parse(ev.data);
+        if (data.type === 'ball') {
+          if (data.seq <= lastAppliedSeq) {
+            log(`[DUP IGNORED] seq=${data.seq}`);
+            return;
+          }
+          if (data.seq !== lastAppliedSeq + 1) {
+            log(`[GAP DETECTED] expected=${lastAppliedSeq + 1}, got=${data.seq}`);
+          }
+          lastAppliedSeq = data.seq;
+          document.getElementById('lastSeq').textContent = lastAppliedSeq;
+          log(`[BALL] seq=${data.seq} ov=${data.over}.${data.deliveryNo} score=${data.score.runs}/${data.score.wickets} (${data.score.overs}) RR=${data.score.runRate}`);
+        } else {
+          log(`[MSG] ${ev.data}`);
+        }
+      };
+      socket.onclose = (ev) => {
+        document.getElementById('status').textContent = `CLOSED (${ev.code})`;
+        log(`[CLOSE] code=${ev.code} reason=${ev.reason || ''}`);
+      };
+      socket.onerror = () => log('[ERROR] WebSocket error');
+    }
+
+    function disconnectWs() {
+      if (socket) {
+        socket.close();
+        socket = null;
+      }
+    }
+
+    function reconnectLast() {
+      document.getElementById('since').value = lastAppliedSeq;
+      connectWs(lastAppliedSeq);
+    }
+  </script>
+</body>
+</html>

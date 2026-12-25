@@ -12,7 +12,7 @@
 | `match` | `Match`, `MatchCycle`, `Innings`, `Over`, `Ball` (with immutable `ScoreAfterSnapshot` JSONB), `Team`, `Player`, `PlayerInningsStats`, `MatchService`, `MatchController` |
 | `scoring` | Pure, side-effect-free `ScoringEngine`, `ScoreState`, `DeliveryCommand`, `DeliveryOutcome`, `DeliveryType`, `ExtraType`, `DismissalType` |
 | `simulator` | `SimulatorScheduler` (DB-leased `simulator_lease` + `next_due_at` guard) and `ScenarioGenerator` (seeded `Random` support) |
-| `realtime` | `OutboxEvent` persistence (Phase 2); `OutboxRelay`, Redis Pub/Sub & native `TextWebSocketHandler` (Phase 3) |
+| `realtime` | `MatchWebSocketHandler`, `MatchHandshakeInterceptor`, `MatchSessionRegistry`, `ClientSession`, `SessionWriter`, `ReplayCoordinator`, `MatchEventDispatcher`, `OutboxRelay`, `OutboxClaimService`, `RedisEventBus`, `HighWaterReconciler`, `BallHistoryReader`, `RealtimeMetrics` |
 | `ai` | `AiJob` persistence (Phase 2); `CommentaryWorker`, `AskService`, `ModerationService` (Phase 5) |
 | `config` & `exception` | `SecurityConfig`, typed `@ConfigurationProperties`, `ApiExceptionHandler` (`{"error":{"code":...,"message":...}}`) |
 

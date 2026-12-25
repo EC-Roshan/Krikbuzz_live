@@ -3,7 +3,7 @@
 **A real-time, AI-powered cricket match centre — BuildScale Full Stack Developer (Build).**
 
 **Owner:** Roshanlal Maddheshiya (solo)  
-**Current Phase:** Phase 2 Complete (Backend Foundation, Auth, Cricket Domain, Scoring Engine, Simulator & Match REST APIs).
+**Current Phase:** Phase 3 Complete (Native WebSocket `/ws`, Ordered Replay, `OutboxRelay`, Redis Pub/Sub & High-Water Reconciliation).
 
 ---
 
@@ -13,7 +13,8 @@
 | :--- | :--- | :--- |
 | **Phase 1 (M1)** | Spring Boot `4.2.1` (Java 21), Flyway `V1`, BCrypt, stateless HS256 JWT, `FAN`/`ADMIN` RBAC, `ADMIN` env bootstrap | `GET /api/health`<br>`POST /api/auth/signup`<br>`POST /api/auth/login` |
 | **Phase 2 (M2)** | Flyway `V2`/`V3`, pure `ScoringEngine`, transactional `MatchService`, fenced `SimulatorScheduler` (<=3s cadence), `MatchCycle` looping without resetting `seq` | `GET /api/matches`<br>`GET /api/matches/:id/balls?since=`<br>`GET /api/matches/:id/scorecard`<br>`POST /api/matches/:id/simulate` (`ADMIN`) |
-| **Pending (Phases 3–7)** | Native WebSocket `/ws` + OutboxRelay + Redis Pub/Sub (M3), Over Predictions & Leaderboard (M4), Moderated Chat (M5), Grounded AI Commentary & Ask (M6), React+TS Frontend (M7) | — |
+| **Phase 3 (M3 / G1)** | Native `WebSocket` `/ws?matchId=&since=`, subscribe-before-watermark `ReplayCoordinator`, bounded `SessionWriter`, `OutboxRelay` (`SKIP LOCKED`), `RedisEventBus`, `HighWaterReconciler` | `WS /ws?matchId=demo&since=0` |
+| **Pending (Phases 4–7)** | Over Predictions & Leaderboard (M4), Moderated Chat (M5), Grounded AI Commentary & Ask (M6), React+TS Frontend (M7) | — |
 
 ---
 

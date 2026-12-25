@@ -12,3 +12,12 @@ app:
   simulator:
     enabled: false
     interval-ms: 3000
+  realtime:
+    outbox-enabled: false
+    outbox-poll-interval-ms: 150
+    reconcile-interval-ms: 2000
+    replay-batch-size: 200
+    session-queue-capacity: 256
+    heartbeat-interval-ms: 25000
+    redis-enabled: true
+    redis-channel-prefix: krikbuzz:match:
