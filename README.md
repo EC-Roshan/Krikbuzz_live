@@ -3,7 +3,7 @@
 **A real-time, AI-powered cricket match centre — BuildScale Full Stack Developer (Build).**
 
 **Owner:** Roshanlal Maddheshiya (solo)  
-**Current Phase:** Phase 6 Complete (Async AI Ball Commentary, Grounded Ask the Match, AI Innings Summary Highlights).
+**Current Phase:** Phase 7 Complete (Full-Stack Krikbuzz Live: Java 21 Spring Boot Backend + React/TypeScript/Tailwind/PWA Frontend).
 
 ---
 
@@ -17,7 +17,7 @@
 | **Phase 4 (M4)** | Flyway `V4`, over predictions (`0-5`, `6-10`, `11+`), `matches -> overs` locking, `10/3/0` settlement + `prediction_points` ledger, competition-ranked cycle leaderboard & WS `leaderboard` events | `POST /api/matches/:id/predictions`<br>`GET /api/matches/:id/leaderboard` |
 | **Phase 5 (M5)** | Flyway `V5`, atomic Redis Lua sliding-window (`5/10s` -> `429`), fail-closed Gemini/Groq AI moderation (`422`/`503`), cursor-paginated history & WS `chat` broadcast | `POST /api/matches/:id/chat`<br>`GET /api/matches/:id/chat` |
 | **Phase 6 (M6 / G2)** | Flyway `V6`, async `CommentaryWorker` (`ai_cache`, `CommentaryValidator`, labeled `FALLBACK` + retry), grounded `AskService` (`StatsService` whitelist + refusal), `InningsSummaryWorker` (3 highlights) | `POST /api/matches/:id/ask`<br>`GET /api/matches/:id/commentary` |
-| **Pending (Phase 7)** | React + TypeScript + Tailwind + PWA Frontend (M7) | — |
+| **Phase 7 (M7 / Bonus)** | React + TypeScript + Vite + Tailwind CSS + Recharts + Zustand + TanStack Query SPA, native `/ws` client with `lastAppliedSeq` + gap repair, IndexedDB offline scorecard + PWA shell | `http://localhost:5173` |
 
 ---
 
@@ -50,6 +50,19 @@ Prerequisites: **Java 21**, **Docker & Docker Compose** (for PostgreSQL 16 + Red
    ```powershell
    cd backend
    .\mvnw.cmd test
+   ```
+6. **Run the frontend (from `frontend/`):**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+7. **Verify frontend quality gates:**
+   ```bash
+   cd frontend
+   npm run lint
+   npm test
+   npm run build
    ```
 
 ---

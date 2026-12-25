@@ -18,6 +18,7 @@
 | `chat` | `ChatMessage`, `ChatRateLimiter`, `RedisChatRateLimiter` (Lua 5/10s), `ModerationService`, `ChatPersistenceService`, `ChatService`, `ChatController` |
 | `ai` | `AiProvider`, `HttpAiProvider` (Gemini / Groq), `AiProperties`, `AiJobClaimService`, `CommentaryWorker`, `CommentaryValidator`, `CommentaryService`, `StatsService`, `AskService`, `AskController`, `InningsSummaryWorker` |
 | `config` & `exception` | `SecurityConfig`, typed `@ConfigurationProperties`, `ApiExceptionHandler` (`{"error":{"code":...,"message":...}}`) |
+| `frontend` | React 18 + TypeScript + Vite SPA, `useMatchRealtime` (native WS + `lastAppliedSeq` + gap repair), `useMatchStore` (bounded state), Recharts analytics, IndexedDB offline snapshot, PWA shell |
 
 ---
 
